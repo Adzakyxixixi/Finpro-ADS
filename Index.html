@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papicilo Laundry - Self Service</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === 1. CSS VARIABLES === */
+        :root {
+            --primary-color: #0b618f;
+            --primary-gradient: linear-gradient(to right, #005a8c, #007ab3);
+            --card-gradient: linear-gradient(to bottom, #8bb8d8, #186b97);
+            --bg-color: #f0f4f8;
+            --success-color: #4ade80;
+            --danger-color: #ef4444;
+            --text-main: #333333;
+            --text-light: #ffffff;
+            --input-bg: #e2e8f0;
+            --shadow-sm: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-md: 0 6px 12px rgba(0,0,0,0.15);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        /* === 2. RESET & TYPOGRAPHY === */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: #e2e8f0; color: var(--text-main); display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+
+        /* === 3. LAYOUT UTAMA === */
+        .mobile-container { width: 100%; max-width: 420px; background-color: var(--bg-color); height: 100vh; max-height: 850px; position: relative; overflow-y: auto; overflow-x: hidden; box-shadow: var(--shadow-lg); }
+        .header { background-color: var(--primary-color); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; color: var(--text-light); position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm); }
+        .logo-placeholder { background-color: var(--text-light); color: var(--primary-color); padding: 5px 15px; border-radius: 20px; font-weight: 800; font-size: 16px; letter-spacing: 1px; }
+        .hamburger-btn { background: #e0e0e0; border: none; border-radius: 5px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+        .hamburger-btn span { display: block; width: 20px; height: 3px; background-color: var(--primary-color); border-radius: 2px; }
+        .content { padding: 20px; }
+        .page-title { color: var(--primary-color); font-size: 22px; font-weight: 800; margin-bottom: 20px; }
+        .hidden { display: none !important; }
+
+        /* === 4. GRID MESIN CUCI === */
+        .machine-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .machine-card { background: var(--card-gradient); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; align-items: center; box-shadow: var(--shadow-sm); transition: transform 0.2s; }
+        .machine-card:active { transform: scale(0.96); }
+        .machine-title { color: var(--text-light); font-size: 14px; font-weight: 600; margin-bottom: 10px; text-align: center; }
+        
+        .machine-graphic { width: 100%; aspect-ratio: 1; background: linear-gradient(145deg, #e0e5ec, #ffffff); border-radius: 8px; position: relative; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 2px 5px rgba(0,0,0,0.1); }
+        .machine-panel { position: absolute; top: 10%; left: 10%; right: 10%; height: 12%; background-color: #94a3b8; border-radius: 20px; display: flex; gap: 4px; padding: 0 10px; align-items: center; }
+        .panel-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot-green { background-color: var(--success-color); box-shadow: 0 0 5px var(--success-color); }
+        .dot-red { background-color: var(--danger-color); box-shadow: 0 0 5px var(--danger-color); }
+        .drum { width: 55%; height: 55%; background: radial-gradient(circle at top left, #dbe9f4, #8ab6d6); border-radius: 50%; border: 6px solid white; box-shadow: inset 0 0 10px rgba(0,0,0,0.2), var(--shadow-sm); margin-top: 10%;}
+
+        .status-btn { width: 100%; padding: 10px; border: none; border-radius: 6px; font-weight: 600; color: var(--text-light); font-size: 14px; cursor: pointer; margin-top: 10px; letter-spacing: 0.5px; }
+        .status-btn.ready { background-color: #5cb85c; }
+        .status-btn.not-ready { background-color: #d9534f; }
+
+        /* General Back Button */
+        .back-btn { background: none; border: none; color: var(--primary-color); font-weight: 800; font-size: 16px; margin-bottom: 15px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+        /* === 5. FORM DATA PELANGGAN (NEW) === */
+        .form-card { background: var(--card-gradient); border-radius: 12px; padding: 25px 20px; box-shadow: var(--shadow-md); margin-bottom: 25px; }
+        .form-title { color: var(--text-light); font-size: 20px; font-weight: 800; margin-bottom: 30px; text-align: center; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; color: var(--text-light); font-size: 16px; font-weight: 500; margin-bottom: 5px; }
+        .form-hint { color: #d0e3f0; font-size: 12px; margin-bottom: 8px; margin-top: -3px; }
+        
+        .form-input { width: 100%; padding: 12px 15px; background-color: var(--input-bg); border: 2px solid transparent; border-radius: 6px; font-size: 15px; color: var(--primary-color); font-weight: 500; outline: none; transition: border-color 0.2s; }
+        .form-input:focus { border-color: #6cb2eb; background-color: #ffffff; }
+        .form-input::placeholder { color: #94a3b8; }
+        
+        .form-action { display: flex; justify-content: flex-end; margin-top: 30px; }
+        .btn-next { background-color: var(--input-bg); color: var(--primary-color); border: none; border-radius: 6px; padding: 10px 20px; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: transform 0.2s, background-color 0.2s; }
+        .btn-next:active { transform: scale(0.95); }
+        .btn-next:hover { background-color: #ffffff; }
+
+        /* === 6. HALAMAN PEMBAYARAN === */
+        .payment-machine-card { background: var(--card-gradient); border-radius: 12px; padding: 25px; margin-bottom: 25px; box-shadow: var(--shadow-md); }
+        .payment-machine-card .machine-title { font-size: 18px; margin-bottom: 20px; }
+        .section-title { color: var(--primary-color); font-size: 18px; font-weight: 800; margin-bottom: 15px; }
+        .payment-btn { background: var(--primary-gradient); width: 100%; border: none; border-radius: 8px; padding: 20px; color: var(--text-light); display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 600; font-size: 18px; cursor: pointer; box-shadow: var(--shadow-md); }
+        .payment-btn:active { transform: scale(0.98); }
+        .payment-icon { width: 40px; height: auto; fill: var(--text-light); }
+
+        /* === 7. SISTEM MODAL (Pop-up) === */
+        .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 200; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: all; backdrop-filter: blur(3px); }
+        .modal-content { border-radius: 12px; padding: 25px; position: relative; box-shadow: var(--shadow-lg); text-align: center; transform: translateY(20px); transition: transform 0.3s ease; width: 85%; max-width: 340px; }
+        .modal-overlay.active .modal-content { transform: translateY(0) translateZ(0); backface-visibility: hidden; -webkit-font-smoothing: subpixel-antialiased; }
+        
+        /* Modal Unavailable */
+        .modal-unavailable { background: var(--card-gradient); }
+        .modal-title { color: var(--text-light); font-size: 20px; font-weight: 800; margin-bottom: 20px; }
+        .modal-text { color: var(--text-light); font-size: 16px; font-weight: 600; margin-top: 25px; }
+        .red-x { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
+
+        /* Modal QRIS & Loading Bar */
+        .modal-qris { background: linear-gradient(to bottom, #00609a, #003a63); border-top: 4px solid #6cb2eb; padding: 25px 20px; }
+        .qris-title { color: var(--text-light); font-size: 18px; font-weight: 800; margin-bottom: 10px; text-align: left; }
+        .loading-text { color: #badcf0; font-size: 12px; margin-bottom: 5px; text-align: right; }
+        .loading-container { width: 100%; height: 6px; background-color: rgba(255,255,255,0.2); border-radius: 4px; margin-bottom: 20px; overflow: hidden; transform: translateZ(0); }
+        .loading-progress { height: 100%; width: 100%; background-color: var(--success-color); border-radius: 4px; transform: scaleX(1); transform-origin: left; will-change: transform; transform: translateZ(0); }
+        .qris-box { background: white; padding: 10px; border-radius: 8px; margin-bottom: 25px; cursor: pointer; transition: transform 0.2s; box-shadow: var(--shadow-md); }
+        .qris-box:active { transform: scale(0.95); }
+        .qris-box svg { width: 100%; height: auto; }
+        .btn-cancel { width: 100%; background-color: var(--danger-color); color: var(--text-light); border: none; padding: 14px; border-radius: 6px; font-weight: 800; font-size: 15px; cursor: pointer; }
+
+        /* Modal Success */
+        .modal-success { background: linear-gradient(to bottom, #00609a, #003a63); border-top: 4px solid #6cb2eb; padding: 30px 20px; }
+        .success-title { color: var(--text-light); font-size: 18px; font-weight: 800; margin-bottom: 25px; }
+        .success-circle { width: 140px; height: 140px; background-color: var(--success-color); border-radius: 50%; margin: 0 auto 25px auto; display: flex; justify-content: center; align-items: center; box-shadow: var(--shadow-md); }
+        .success-check { width: 70px; height: 70px; stroke: white; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+        .success-text { color: var(--text-light); font-size: 15px; font-weight: 600; line-height: 1.5; margin-bottom: 25px; }
+        .btn-kembali { width: 100%; background-color: #badcf0; color: var(--primary-color); border: none; padding: 14px; border-radius: 6px; font-weight: 800; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="mobile-container">
+    <header class="header">
+        <div class="logo-placeholder">PAPICILO</div>
+        <button class="hamburger-btn"><span></span><span></span><span></span></button>
+    </header>
+
+    <main class="content" id="view-grid">
+        <h1 class="page-title">Layanan Self Service</h1>
+        <div class="machine-grid" id="machineGridContainer"></div>
+    </main>
+
+    <main class="content hidden" id="view-form">
+        <button class="back-btn" onclick="showGrid()">← Kembali</button>
+        
+        <div class="form-card">
+            <h2 class="form-title">Data Pelanggan</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Nama Pelanggan</label>
+                <input type="text" id="inputName" class="form-input" placeholder="Masukkan nama (Huruf saja)" oninput="validateName(this)">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Nomor Telepon</label>
+                <div class="form-hint">Contoh: 0812121299119911</div>
+                <input type="tel" id="inputPhone" class="form-input" placeholder="08..." maxlength="13" oninput="validatePhone(this)">
+            </div>
+            
+            <div class="form-action">
+                <button class="btn-next" onclick="proceedToPayment()">
+                    Next 
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <main class="content hidden" id="view-payment">
+        <button class="back-btn" onclick="backToForm()">← Kembali</button>
+        <h1 class="page-title">Layanan Self Service</h1>
+        
+        <div class="payment-machine-card">
+            <div class="machine-title" id="paymentMachineName">Mesin Cuci</div>
+            <div class="machine-graphic">
+                <div class="machine-panel"><div class="panel-dot dot-green"></div><div class="panel-dot dot-green"></div></div>
+                <div class="drum"></div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Metode Pembayaran</h2>
+        
+        <button class="payment-btn" onclick="openQrisModal()">
+            <span>Qris</span>
+            <svg class="payment-icon" viewBox="0 0 100 40"><text x="10" y="30" font-family="'Poppins', sans-serif" font-weight="800" font-size="28" fill="white" letter-spacing="-1">QRIS</text></svg>
+        </button>
+        
+        <button class="payment-btn" onclick="alert('Integrasi Gopay segera hadir!')">
+            <span>Gopay</span>
+            <svg class="payment-icon" viewBox="0 0 24 24"><path d="M20 4H4C2.89 4 2.01 4.89 2.01 6L2 18C2 19.11 2.89 20 4 20H20C21.11 20 22 19.11 22 18V6C22 4.89 21.11 4 20 4ZM20 18H4V12H20V18ZM20 8H4V6H20V8Z"/></svg>
+        </button>
+    </main>
+
+    <div class="modal-overlay" id="unavailableModal" onclick="closeModal('unavailableModal')">
+        <div class="modal-content modal-unavailable" onclick="event.stopPropagation()">
+            <div class="modal-title" id="modalMachineName">Mesin Cuci</div>
+            <div class="machine-graphic" style="margin: 0 auto; width: 80%;">
+                <div class="machine-panel"><div class="panel-dot dot-red"></div><div class="panel-dot dot-red"></div></div>
+                <div class="drum"></div>
+                <svg class="red-x" viewBox="0 0 100 100"><line x1="15" y1="15" x2="85" y2="85" stroke="#ff6b6b" stroke-width="12" stroke-linecap="round"/><line x1="85" y1="15" x2="15" y2="85" stroke="#ff6b6b" stroke-width="12" stroke-linecap="round"/></svg>
+            </div>
+            <div class="modal-text">Yahh, Sedang Tidak Tersedia...</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="qrisModal">
+        <div class="modal-content modal-qris">
+            <div class="qris-title">
+                <span>Selesaikan Pembayaran</span>
+            </div>
+            <div class="loading-text">Menunggu verifikasi...</div>
+            <div class="loading-container">
+                <div class="loading-progress" id="progressBar"></div>
+            </div>
+            <div class="qris-box" onclick="triggerSuccess()">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100" height="100" fill="white"/>
+                    <path d="M10,10 h25 v25 h-25 z M15,15 h15 v15 h-15 z M65,10 h25 v25 h-25 z M70,15 h15 v15 h-15 z M10,65 h25 v25 h-25 z M15,70 h15 v15 h-15 z M45,10 h10 v10 h-10 z M40,25 h20 v10 h-20 z M10,45 h15 v10 h-15 z M30,40 h30 v15 h-30 z M65,45 h25 v10 h-25 z M45,65 h10 v25 h-10 z M65,65 h15 v10 h-15 z M80,65 h10 v25 h-10 z M65,80 h10 v10 h-10 z" fill="black"/>
+                </svg>
+            </div>
+            <button class="btn-cancel" onclick="cancelQris()">Batalkan Pembayaran</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content modal-success">
+            <div class="success-title">Pembayaran Berhasil</div>
+            <div class="success-circle">
+                <svg class="success-check" viewBox="0 0 100 100">
+                    <polyline points="25,55 45,75 80,30" />
+                </svg>
+            </div>
+            <div class="success-text">Yeyy, Pembayaranmu Berhasil,<br>selamat Mencuci!</div>
+            <button class="btn-kembali" onclick="finishTransaction()">Kembali</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let machineData = [
+        { id: 1, name: "Mesin Cuci 1", status: "ready" },
+        { id: 2, name: "Mesin Cuci 2", status: "not_ready" },
+        { id: 3, name: "Mesin Cuci 3", status: "not_ready" },
+        { id: 4, name: "Mesin Cuci 4", status: "ready" },
+        { id: 5, name: "Mesin Cuci 5", status: "ready" },
+        { id: 6, name: "Mesin Cuci 6", status: "ready" }
+    ];
+
+    const gridView = document.getElementById('view-grid');
+    const formView = document.getElementById('view-form');
+    const paymentView = document.getElementById('view-payment');
+    const gridContainer = document.getElementById('machineGridContainer');
+    const progressBar = document.getElementById('progressBar');
+    
+    let activeMachineId = null; 
+    let activeMachineName = "";
+    let paymentTimer = null; 
+
+    function renderMachines() {
+        gridContainer.innerHTML = ''; 
+        machineData.forEach(machine => {
+            const isReady = machine.status === 'ready';
+            const btnClass = isReady ? 'status-btn ready' : 'status-btn not-ready';
+            const btnText = isReady ? 'Ready' : 'Not Ready';
+            const dotClass = isReady ? 'dot-green' : 'dot-red';
+
+            const cardHTML = `
+                <div class="machine-card" onclick="handleCardClick(${machine.id}, '${machine.status}', '${machine.name}')" style="cursor: pointer;">
+                    <div class="machine-title">${machine.name}</div>
+                    <div class="machine-graphic" style="margin-bottom: 10px;">
+                        <div class="machine-panel"><div class="panel-dot ${dotClass}"></div><div class="panel-dot ${dotClass}"></div></div>
+                        <div class="drum"></div>
+                    </div>
+                    <button class="${btnClass}">${btnText}</button>
+                </div>
+            `;
+            gridContainer.insertAdjacentHTML('beforeend', cardHTML);
+        });
+    }
+
+    // Navigasi 1: Dari Grid menuju Form Pelanggan
+    function handleCardClick(id, status, name) {
+        if (status === 'ready') {
+            activeMachineId = id; 
+            activeMachineName = name;
+            
+            // Reset input form saat masuk
+            document.getElementById('inputName').value = '';
+            document.getElementById('inputPhone').value = '';
+            
+            gridView.classList.add('hidden');
+            formView.classList.remove('hidden');
+            window.scrollTo(0, 0); 
+        } else {
+            document.getElementById('modalMachineName').innerText = name;
+            document.getElementById('unavailableModal').classList.add('active');
+        }
+    }
+
+    // --- LOGIKA VALIDASI FORM (REAL-TIME) ---
+    function validateName(input) {
+        // Regex: Hanya mengizinkan huruf (a-z, A-Z) dan spasi. Selain itu akan dihapus.
+        input.value = input.value.replace(/[^a-zA-Z\s]/g, '');
+    }
+
+    function validatePhone(input) {
+        // 1. Hapus semua karakter yang BUKAN angka
+        let val = input.value.replace(/\D/g, '');
+        
+        // 2. Logika pemaksaan awalan "08"
+        if (val.length > 0 && !val.startsWith('0')) {
+            val = '0' + val; // Jika mengetik angka selain 0, tambahkan 0 di depannya
+        }
+        if (val.length > 1 && !val.startsWith('08')) {
+            val = '08' + val.substring(2); // Jika angka kedua bukan 8, paksa jadi 8
+        }
+        
+        // Kembalikan nilai yang sudah bersih ke kolom input
+        input.value = val;
+    }
+
+    // Navigasi 2: Dari Form menuju Pembayaran (Cek Validasi Akhir)
+    function proceedToPayment() {
+        const name = document.getElementById('inputName').value.trim();
+        const phone = document.getElementById('inputPhone').value.trim();
+        
+        // Pengecekan sebelum diizinkan lanjut
+        if (name === '') {
+            alert('Mohon isi Nama Pelanggan.');
+            return;
+        }
+        if (phone.length < 10) {
+            alert('Nomor Telepon tidak valid. Minimal 10 digit angka.');
+            return;
+        }
+
+        // Jika lolos validasi, arahkan ke layar pembayaran
+        document.getElementById('paymentMachineName').innerText = activeMachineName;
+        formView.classList.add('hidden');
+        paymentView.classList.remove('hidden');
+        window.scrollTo(0, 0);
+    }
+
+    // Navigasi Kembali
+    function showGrid() {
+        formView.classList.add('hidden');
+        paymentView.classList.add('hidden');
+        gridView.classList.remove('hidden');
+        activeMachineId = null;
+    }
+
+    function backToForm() {
+        paymentView.classList.add('hidden');
+        formView.classList.remove('hidden');
+    }
+
+    function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); }
+
+    // Logika QRIS
+    function openQrisModal() {
+        document.getElementById('qrisModal').classList.add('active');
+        progressBar.style.transition = 'none';
+        progressBar.style.transform = 'scaleX(1) translateZ(0)';
+        
+        setTimeout(() => {
+            progressBar.style.transition = 'transform 5s linear'; 
+            progressBar.style.transform = 'scaleX(0) translateZ(0)';
+        }, 50);
+
+        paymentTimer = setTimeout(() => { triggerSuccess(); }, 5000); 
+    }
+
+    function cancelQris() {
+        clearTimeout(paymentTimer); 
+        closeModal('qrisModal');
+    }
+
+    function triggerSuccess() {
+        clearTimeout(paymentTimer); 
+        closeModal('qrisModal'); 
+        document.getElementById('successModal').classList.add('active'); 
+        
+        const machineIndex = machineData.findIndex(m => m.id === activeMachineId);
+        if(machineIndex !== -1) { machineData[machineIndex].status = 'not_ready'; }
+    }
+
+    function finishTransaction() {
+        closeModal('successModal');
+        renderMachines(); 
+        showGrid(); 
+    }
+
+    window.onload = renderMachines;
+</script>
+</body>
+</html>
